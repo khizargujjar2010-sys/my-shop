@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Afzaal Gujjar — Executive Dashboard</title>
+  <style>
+    :root {
+      --bg: #040508;
+      --panel: rgba(10, 13, 22, 0.88);
+      --gold: #d4af37;
+      --gold-bright: #ffe58f;
+      --gold-deep: #8c6218;
+      --accent-glow: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      perspective: 1200px;
+    }
+
+    /* Page 1: Dark Smoke / Shadow Drift Background */
+    .dark-bg-anim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 30%, rgba(15, 23, 42, 0.92), rgba(3, 4, 7, 0.99) 72%);
+      transition: opacity 0.45s ease;
+    }
+
+    .dark-bg-anim::before {
+      content: "";
+      position: absolute;
+      inset: -35%;
+      background:
+        radial-gradient(ellipse 48% 38% at 25% 35%, rgba(2, 6, 23, 0.96), transparent 72%),
+        radial-gradient(ellipse 52% 42% at 78% 68%, rgba(12, 16, 28, 0.95), transparent 74%),
+        radial-gradient(ellipse 46% 36% at 55% 45%, rgba(212, 175, 55, 0.06), transparent 75%);
+      animation: darkVortexDrift 16s ease-in-out infinite alternate;
+    }
+
+    body.song-active .dark-bg-anim::before {
+      animation: darkVortexDrift 8s ease-in-out infinite alternate;
+    }
+
+    /* Page 2: Minimal Pure Dark + Breathing Vignette */
+    body.page2-active .dark-bg-anim {
+      opacity: 0;
+    }
+
+    body.page2-active .aurora-bg,
+    body.page2-active canvas {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .page2-minimal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: #030407;
+      transition: opacity 0.45s ease;
+    }
+
+    .page2-minimal-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(5, 7, 12, 0.15) 35%, rgba(1, 2, 4, 0.92) 100%);
+      animation: minimalVignetteBreath 7s ease-in-out infinite;
+    }
+
+    body.page2-active .page2-minimal-bg {
+      opacity: 1;
+    }
+
+    @keyframes minimalVignetteBreath {
+      0%, 100% { opacity: 0.78; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    @keyframes darkVortexDrift {
+      0% { transform: scale(1) translate(-2%, -2%); }
+      50% { transform: scale(1.07) translate(2%, 1%); }
+      100% { transform: scale(1.03) translate(-1%, 2%); }
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -25%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      background:
+        radial-gradient(ellipse 55% 45% at 18% 25%, rgba(212, 175, 55, 0.18), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 82% 20%, rgba(56, 189, 248, 0.11), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 55% 82%, rgba(255, 229, 143, 0.14), transparent 70%);
+      animation: auroraSweep 9s ease-in-out infinite alternate;
+    }
+
+    body.song-active .aurora-bg {
+      animation: auroraSweep 3.8s ease-in-out infinite alternate, auroraEnergy 1.6s ease-in-out infinite;
+    }
+
+    @keyframes auroraSweep {
+      0% { transform: translate(-3%, -2%) scale(1); }
+      100% { transform: translate(3%, 2%) scale(1.09); }
+    }
+
+    @keyframes auroraEnergy {
+      0%, 100% { opacity: 0.82; filter: hue-rotate(0deg); }
+      50% { opacity: 1; filter: hue-rotate(12deg); }
+    }
+
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.14;
+      filter: contrast(1.14) brightness(0.62) saturate(1.05);
+      transition: transform 1s ease, opacity 0.5s ease;
+    }
+
+    body.song-active .bg-video-wrap video {
+      opacity: 0.22;
+      transform: scale(1.04);
+    }
+
+    body.page2-active .bg-video-wrap video {
+      opacity: 0.05;
+    }
+
+    .bg-video-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(4, 5, 8, 0.58), rgba(4, 5, 8, 0.96));
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    header {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.15rem 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      animation: slideDown 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .monogram {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(56, 189, 248, 0.1));
+      font-family: Georgia, serif;
+      font-size: 0.94rem;
+      color: var(--gold-bright);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
+      animation: softGlowPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes softGlowPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(212, 175, 55, 0.22); }
+      50% { transform: scale(1.06); box-shadow: 0 0 26px rgba(255, 229, 143, 0.42); }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .page-switch {
+      display: inline-flex;
+      gap: 0.35rem;
+      padding: 0.2rem;
+      border-radius: 30px;
+      background: rgba(9, 11, 18, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+    }
+
+    .page-btn {
+      padding: 0.34rem 0.78rem;
+      border-radius: 24px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-btn.active {
+      background: linear-gradient(135deg, #fff1b8, var(--gold));
+      color: #06070b;
+    }
+
+    .audio-btn {
+      padding: 0.44rem 0.92rem;
+      border-radius: 30px;
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(11, 14, 22, 0.94));
+      color: var(--gold-bright);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .audio-btn:hover {
+      background: rgba(212, 175, 55, 0.28);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.44rem 0.92rem;
+      border-radius: 30px;
+      background: rgba(9, 11, 18, 0.92);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      white-space: nowrap;
+      animation: pillFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes pillFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px var(--gold);
+      animation: pulse 1.6s infinite;
+    }
+
+    body.song-active .dot {
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.7); }
+    }
+
+    main {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2.1rem 2rem;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.4rem;
+      align-items: center;
+      transform-style: preserve-3d;
+    }
+
+    .page-view {
+      display: contents;
+    }
+
+    .page-view.hidden {
+      display: none;
+    }
+
+    /* Page 2 Layout */
+    .page2-wrap {
+      grid-column: 1 / -1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      perspective: 1500px;
+    }
+
+    .page2-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(12, 16, 29, 0.94), rgba(6, 8, 14, 0.97));
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: 0 36px 80px rgba(0, 0, 0, 0.92), 0 0 40px rgba(212, 175, 55, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      transform-style: preserve-3d;
+    }
+
+    .page2-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .page2-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      background: linear-gradient(110deg, #fff9e6, var(--gold-bright), var(--gold), #7dd3fc);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+      letter-spacing: 1px;
+    }
+
+    .media-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 114px minmax(240px, 460px) 114px;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .side-square-box {
+      width: 114px;
+      height: 114px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(16, 22, 38, 0.96), rgba(6, 8, 15, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85), 0 0 22px rgba(56, 189, 248, 0.14);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boys-hud-core {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hud-outer-frame {
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(56, 189, 248, 0.8);
+      border-top-color: var(--gold-bright);
+      border-bottom-color: var(--gold-bright);
+      animation: hudSpin 3.2s linear infinite;
+    }
+
+    .hud-inner-frame {
+      position: absolute;
+      inset: 11px;
+      border: 1.5px solid rgba(255, 229, 143, 0.7);
+      transform: rotate(45deg);
+      animation: hudCounterSpin 2.4s ease-in-out infinite alternate;
+    }
+
+    .hud-center-bolt {
+      width: 10px;
+      height: 10px;
+      background: var(--gold-bright);
+      box-shadow: 0 0 14px var(--accent-glow), 0 0 8px var(--gold-bright);
+      animation: hudBeat 1.2s ease-in-out infinite;
+    }
+
+    @keyframes hudSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes hudCounterSpin {
+      0% { transform: rotate(45deg) scale(0.9); }
+      100% { transform: rotate(135deg) scale(1.08); }
+    }
+
+    @keyframes hudBeat {
+      0%, 100% { transform: scale(0.85); opacity: 0.75; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .clean-pic-stage {
+      width: 100%;
+      height: clamp(250px, 36vh, 340px);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #06080f;
+      border: 1.5px solid rgba(255, 229, 143, 0.38);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.88);
+      display: grid;
+      place-items: center;
+    }
+
+    .clean-pic-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hy-emblem-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--gold-bright);
+    }
+
+    .hy-letters {
+      font-family: Georgia, serif;
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 6px;
+    }
+
+    .text3d-stage {
+      width: min(94%, 940px);
+      padding: 1.65rem 1.85rem;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(17, 22, 38, 0.94), rgba(7, 9, 16, 0.98));
+      border: 1px solid rgba(255, 229, 143, 0.32);
+      box-shadow:
+        0 26px 50px rgba(0, 0, 0, 0.88),
+        0 0 32px rgba(212, 175, 55, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform: perspective(1100px) rotateX(3deg) translateZ(30px);
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .text3d-stage:hover {
+      transform: perspective(1100px) rotateX(0deg) translateY(-4px) translateZ(42px);
+      box-shadow:
+        0 34px 62px rgba(0, 0, 0, 0.92),
+        0 0 42px rgba(255, 229, 143, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .text3d-heading {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.18rem, 2.3vw, 1.62rem);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      line-height: 1.45;
+      margin-bottom: 0.85rem;
+      background: linear-gradient(110deg, #fffdf5, var(--gold-bright), #7dd3fc, var(--gold-bright));
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4.5s linear infinite;
+    }
+
+    .text3d-body {
+      font-size: clamp(0.95rem, 1.45vw, 1.08rem);
+      line-height: 1.8;
+      color: #e2e8f0;
+      letter-spacing: 0.25px;
+    }
+
+    .text3d-body p + p {
+      margin-top: 0.75rem;
+    }
+
+    .text3d-sign {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.6px;
+    }
+
+    /* Page 1 Rich Motivational & Smooth Animations */
+    @keyframes p1StaggerIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes p1FloatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes p1WaveSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes p1PulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(212, 175, 55, 0.16); }
+      50% { box-shadow: 0 0 28px rgba(255, 229, 143, 0.36); }
+    }
+
+    @keyframes marqueeSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .hero-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+      animation: p1StaggerIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(56, 189, 248, 0.1));
+      transform: translateZ(20px);
+      animation: p1FloatBob 3.8s ease-in-out infinite, p1PulseGlow 3.8s ease-in-out infinite;
+    }
+
+    .name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(2.9rem, 6.2vw, 5.4rem);
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(120deg, #ffffff, var(--gold-bright), #38bdf8, var(--gold), #fff9e6);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: p1WaveSweep 4.8s ease infinite, p1FloatBob 5.2s ease-in-out infinite;
+      transform: translateZ(44px);
+    }
+
+    body.song-active .name {
+      animation: p1WaveSweep 2.2s ease infinite, p1FloatBob 2.6s ease-in-out infinite;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 500px;
+      transform: translateZ(18px);
+      animation: p1StaggerIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .motivation-strip {
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(10, 14, 24, 0.92), rgba(56, 189, 248, 0.08));
+      padding: 0.5rem 0;
+      transform: translateZ(20px);
+    }
+
+    .motivation-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeSlide 24s linear infinite;
+    }
+
+    body.song-active .motivation-track {
+      animation: marqueeSlide 14s linear infinite;
+    }
+
+    .motivation-item {
+      white-space: nowrap;
+      padding: 0 1.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      letter-spacing: 0.4px;
+    }
+
+    .mix-deck {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 20, 34, 0.92), rgba(9, 11, 18, 0.94));
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      transform: translateZ(26px);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      animation: p1FloatBob 4.4s ease-in-out infinite, p1PulseGlow 4.4s ease-in-out infinite;
+    }
+
+    .mix-deck:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .mix-deck.playing {
+      border-color: rgba(255, 229, 143, 0.7);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.26);
+    }
+
+    .energy-pulse-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 14px var(--gold-bright), 0 0 24px rgba(212, 175, 55, 0.5);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .mix-deck.playing .energy-pulse-orb {
+      animation: pulse 0.7s ease-in-out infinite;
+    }
+
+    .mix-text {
+      font-size: 0.74rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-top: 0.2rem;
+      transform: translateZ(24px);
+    }
+
+    .btn-gold {
+      position: relative;
+      padding: 0.85rem 1.7rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #fff1b8, var(--gold), #b8860b);
+      color: #06070b;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.3);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-gold::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      transform: skewX(-22deg);
+      animation: btnShine 3.4s ease-in-out infinite;
+    }
+
+    @keyframes btnShine {
+      0%, 65% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 18px 38px rgba(212, 175, 55, 0.48);
+    }
+
+    .btn-outline {
+      padding: 0.85rem 1.4rem;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      background: rgba(11, 14, 24, 0.88);
+      color: var(--gold-bright);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold-bright);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .panel-frame {
+      position: relative;
+      padding: 2px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 34px 75px rgba(0, 0, 0, 0.92), 0 0 42px rgba(212, 175, 55, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      animation: p1StaggerIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both, p1FloatBob 6s ease-in-out infinite;
+    }
+
+    body.song-active .panel-frame {
+      animation: p1FloatBob 3.2s ease-in-out infinite, p1PulseGlow 2.4s ease-in-out infinite;
+    }
+
+    .panel-frame::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 90deg,
+        transparent 0deg 65deg,
+        var(--gold-deep) 110deg,
+        #7dd3fc 155deg,
+        var(--gold-bright) 205deg,
+        transparent 245deg 305deg,
+        var(--gold) 340deg,
+        transparent 360deg
+      );
+      animation: spinBorder 5.5s linear infinite;
+    }
+
+    body.song-active .panel-frame::before {
+      animation: spinBorder 2.4s linear infinite;
+    }
+
+    @keyframes spinBorder {
+      to { transform: rotate(360deg); }
+    }
+
+    .panel-inner {
+      position: relative;
+      z-index: 1;
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      border-radius: 20px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      transform-style: preserve-3d;
+    }
+
+    .photo-showcase {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: #040508;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.5rem 2.2rem;
+      transform: translateZ(22px);
+    }
+
+    .photo-showcase::after {
+      content: "";
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 45%;
+      background: linear-gradient(180deg, transparent, rgba(255, 229, 143, 0.14), transparent);
+      pointer-events: none;
+      animation: p1ScanSweep 5s ease-in-out infinite;
+    }
+
+    body.song-active .photo-showcase::after {
+      animation: p1ScanSweep 2.6s ease-in-out infinite;
+    }
+
+    @keyframes p1ScanSweep {
+      0%, 55% { top: -60%; }
+      100% { top: 130%; }
+    }
+
+    .photo-showcase img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+      border-radius: 9px;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.48rem 0.95rem;
+      background: rgba(4, 5, 8, 0.95);
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      z-index: 2;
+    }
+
+    .quote-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(12, 16, 28, 0.94), rgba(5, 6, 10, 0.94));
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      border-left: 3px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem 1.45rem;
+      overflow: hidden;
+      transform: translateZ(18px);
+      animation: p1PulseGlow 4.5s ease-in-out infinite;
+    }
+
+    .quote-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 0.55rem;
+    }
+
+    .quote-text {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: var(--text);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .quote-text.swap {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), #7dd3fc);
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      transform: translateZ(16px);
+    }
+
+    .pillar-box {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.08), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 12px;
+      padding: 0.85rem 0.65rem;
+      text-align: center;
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+      animation: p1FloatBob 4.6s ease-in-out infinite;
+    }
+
+    .pillar-box:nth-child(2) {
+      animation-delay: -1.5s;
+    }
+
+    .pillar-box:nth-child(3) {
+      animation-delay: -3s;
+    }
+
+    .pillar-box:hover {
+      border-color: var(--gold-bright);
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(212, 175, 55, 0.24);
+    }
+
+    .pillar-box strong {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--gold-bright);
+      margin-bottom: 0.2rem;
+      letter-spacing: 0.6px;
+    }
+
+    .pillar-box span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 1.6rem 1.25rem;
+        gap: 1.8rem;
+      }
+      .hero-col {
+        align-items: center;
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .media-row {
+        grid-template-columns: 92px 1fr 92px;
+        gap: 0.75rem;
+      }
+      .side-square-box {
+        width: 92px;
+        height: 92px;
+      }
+      .text3d-stage {
+        width: 100%;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 1rem 1rem;
+        justify-content: center;
+      }
+      .brand {
+        font-size: 0.8rem;
+        letter-spacing: 1.4px;
+      }
+      .clock-pill {
+        font-size: 0.72rem;
+        padding: 0.38rem 0.8rem;
+      }
+      main {
+        padding: 1.2rem 0.9rem 1.8rem;
+        gap: 1.35rem;
+      }
+      .kicker {
+        font-size: 0.64rem;
+        letter-spacing: 2px;
+        padding: 0.32rem 0.75rem;
+      }
+      .subtitle {
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+      .panel-inner,
+      .page2-card {
+        padding: 1.15rem;
+        gap: 1.15rem;
+      }
+      .media-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .clean-pic-stage {
+        grid-column: 1 / -1;
+        height: 220px;
+      }
+      .side-square-box {
+        width: 100%;
+        height: 86px;
+      }
+      .text3d-stage {
+        padding: 1.15rem 1.1rem;
+        transform: none;
+      }
+      .photo-showcase {
+        height: 235px;
+      }
+      .quote-card {
+        padding: 1rem 1.05rem 1.2rem;
+      }
+      .quote-text {
+        font-size: 0.96rem;
+      }
+      .btn-gold,
+      .btn-outline {
+        width: 100%;
+        padding: 0.78rem 1.2rem;
+        font-size: 0.85rem;
+      }
+      .actions {
+        width: 100%;
+        gap: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dark-bg-anim" id="darkBgAnim"></div>
+  <div class="page2-minimal-bg" id="page2MinimalBg"></div>
+  <div class="aurora-bg"></div>
+
+  <div class="bg-video-wrap">
+    <video id="bgVideo" src="Song.mp4" autoplay playsinline preload="auto"></video>
+    <div class="bg-video-overlay"></div>
+  </div>
+
+  <!-- Page 2 Song Only -->
+  <audio id="page2Song" src="Page 2 song.mp4" loop preload="auto"></audio>
+
+  <canvas id="scene"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="monogram">AG</div>
+      <span>Executive Edition</span>
+    </div>
+    <div class="header-right">
+      <div class="page-switch" role="navigation" aria-label="Pages">
+        <button class="page-btn active" id="navPage1" onclick="showPage(1)">Page 1</button>
+        <button class="page-btn" id="navPage2" onclick="showPage(2)">Page 2</button>
+      </div>
+      <button class="audio-btn" id="videoToggleBtn" onclick="toggleVideoClip()">Stop Song</button>
+      <button class="audio-btn" id="p1MuteBtn" onclick="togglePage1Mute()">Mute</button>
+      <div class="clock-pill">
+        <span class="dot"></span>
+        <span>Active</span> • <span id="liveClock">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1 -->
+    <div class="page-view" id="page1View">
+      <section class="hero-col" id="heroTilt">
+        <div class="kicker">Focus • Discipline • Growth</div>
+        <h1 class="name">Afzaal<br />Gujjar</h1>
+        <p class="subtitle">
+          Waqat ke saath behtar banna, apne goals par qaim rehna, aur har din kuch naya seekhna hi asli taraqqi hai.
+        </p>
+
+        <div class="motivation-strip" aria-label="Motivational Highlights">
+          <div class="motivation-track">
+            <span class="motivation-item">✦ Aaj ka ek qadam kal ki badi kamyabi ban sakta hai</span>
+            <span class="motivation-item">✦ Mehnat khamoshi se karo, nataij khud bolenge</span>
+            <span class="motivation-item">✦ Har mushkil ke andar naya hunar chhupa hota hai</span>
+            <span class="motivation-item">✦ Apni consistency kabhi na tooro</span>
+            <span class="motivation-item">✦ Aaj ka ek qadam kal ki badi kamyabi ban sakta hai</span>
+            <span class="motivation-item">✦ Mehnat khamoshi se karo, nataij khud bolenge</span>
+            <span class="motivation-item">✦ Har mushkil ke andar naya hunar chhupa hota hai</span>
+            <span class="motivation-item">✦ Apni consistency kabhi na tooro</span>
+          </div>
+        </div>
+
+        <div class="mix-deck" id="mixDeck" onclick="toggleVideoClip()" title="Click to Play/Stop Song">
+          <span class="energy-pulse-orb"></span>
+          <span class="mix-text" id="mixStatus">Aurora + Motivation Mix</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn-gold" onclick="nextQuote()">Next Motivation</button>
+          <button class="btn-outline" id="copyBtn" onclick="copyQuote()">Copy Statement</button>
+          <button class="btn-outline" onclick="showPage(2)">Open Page 2</button>
+        </div>
+      </section>
+
+      <section class="panel-frame" id="panelTilt">
+        <div class="panel-inner">
+          <div class="photo-showcase">
+            <img
+              src="profie.png"
+              alt="Selected Picture"
+              onerror="this.style.display='none'; document.getElementById('imgFallback').style.display='block';"
+            />
+            <span id="imgFallback" style="display:none; color:#94a3b8; font-size:0.85rem; padding:1rem; text-align:center;">
+              <strong>profie.png</strong> ko <strong>my-shop</strong> folder mein rakh kar refresh karein.
+            </span>
+            <div class="photo-caption">Featured Visual</div>
+          </div>
+
+          <div class="quote-card">
+            <div class="quote-meta">
+              <span id="pillarLabel">Pillar: Vision</span>
+              <span id="counterLabel">01 / 12</span>
+            </div>
+            <p class="quote-text" id="quoteDisplay">
+              Apni manzil ko saaf rakho, raasta khud banta jata hai.
+            </p>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBar"></div>
+            </div>
+          </div>
+
+          <div class="pillars-grid">
+            <div class="pillar-box">
+              <strong>Execution</strong>
+              <span>Ideas into action</span>
+            </div>
+            <div class="pillar-box">
+              <strong>Discipline</strong>
+              <span>Daily consistency</span>
+            </div>
+            <div class="pillar-box">
+              <strong>Clarity</strong>
+              <span>Long-term focus</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page-view hidden" id="page2View">
+      <section class="page2-wrap">
+        <div class="page2-card">
+          <div class="page2-header">
+            <div>
+              <div class="kicker" style="align-self: flex-start; margin-bottom: 0.45rem;">Page 02 • HY Picture &amp; Song</div>
+              <h2 class="page2-title">HY Showcase</h2>
+            </div>
+            <div class="actions" style="margin-top: 0;">
+              <button class="btn-outline" onclick="playPage2Song()">Play</button>
+              <button class="btn-outline" onclick="stopPage2Song()">Stop</button>
+              <button class="btn-gold" onclick="showPage(1)">Back to Page 1</button>
+            </div>
+          </div>
+
+          <div class="media-row">
+            <div class="side-square-box" aria-hidden="true">
+              <div class="boys-hud-core">
+                <div class="hud-outer-frame"></div>
+                <div class="hud-inner-frame"></div>
+                <div class="hud-center-bolt"></div>
+              </div>
+            </div>
+
+            <div class="clean-pic-stage">
+              <img
+                id="page2Pic"
+                src="hy.png"
+                alt="Page 2 Picture"
+                onerror="this.style.display='none'; document.getElementById('hyFallbackCard').style.display='flex';"
+              />
+              <div class="hy-emblem-card" id="hyFallbackCard" style="display:none;">
+                <div class="hy-letters">HY</div>
+                <div>HY Visual</div>
+              </div>
+            </div>
+
+            <div class="side-square-box" aria-hidden="true">
+              <div class="boys-hud-core">
+                <div class="hud-outer-frame"></div>
+                <div class="hud-inner-frame"></div>
+                <div class="hud-center-bolt"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text3d-stage">
+            <div class="text3d-heading">
+              Assalam-o-Alaikum — How are you doing? My name is Muhammad Khizar, and I crafted this specially for you. How does it look to you, and what are your thoughts on it? I hope everything is well with you, and I truly hope this resonates with you.
+            </div>
+            <div class="text3d-body">
+              <p>
+                Every detail of this composition was shaped with intention—pairing quiet elegance, measured rhythm, and refined visual harmony so the experience feels calm, deliberate, and memorable from the first glance.
+              </p>
+              <p>
+                True craftsmanship lies not in excess, but in poise, clarity, and thoughtful atmosphere. May your days unfold with steady grace, quiet confidence, and lasting peace of mind.
+              </p>
+            </div>
+            <div class="text3d-sign">
+              Warmest regards,<br />Muhammad Khizar
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PAGE2_PIC_SRC = "hy.png";
+
+    const page2PicEl = document.getElementById("page2Pic");
+    const hyFallbackCard = document.getElementById("hyFallbackCard");
+    if (page2PicEl) {
+      page2PicEl.style.display = "block";
+      if (hyFallbackCard) hyFallbackCard.style.display = "none";
+      page2PicEl.src = PAGE2_PIC_SRC;
+    }
+
+    const START_SEC = 0;
+    const END_SEC = 999999;
+    const LOOP_CLIP = true;
+    let userPausedManually = false;
+    let activePage = 1;
+
+    const bgVideo = document.getElementById("bgVideo");
+    const page2Song = document.getElementById("page2Song");
+    const videoBtn = document.getElementById("videoToggleBtn");
+    const p1MuteBtn = document.getElementById("p1MuteBtn");
+    const mixDeck = document.getElementById("mixDeck");
+    const mixStatus = document.getElementById("mixStatus");
+
+    bgVideo.volume = 0.45;
+    if (page2Song) page2Song.volume = 0.8;
+
+    function syncAnimationState() {
+      const isPlaying = activePage === 1 && !bgVideo.paused && !bgVideo.ended;
+      document.body.classList.toggle("song-active", isPlaying);
+      mixDeck.classList.toggle("playing", isPlaying);
+      const label = isPlaying ? "Stop Song" : "Play Song";
+      videoBtn.textContent = label;
+      if (p1MuteBtn) p1MuteBtn.textContent = bgVideo.muted ? "Unmute" : "Mute";
+      mixStatus.textContent = isPlaying ? "Aurora + Motivation Mix" : "Song Stopped";
+    }
+
+    function togglePage1Mute() {
+      bgVideo.muted = !bgVideo.muted;
+      syncAnimationState();
+    }
+
+    function attemptPage1AutoPlay() {
+      if (activePage !== 1 || userPausedManually) return;
+      bgVideo.play().then(syncAnimationState).catch(syncAnimationState);
+    }
+
+    function playPage2Song() {
+      bgVideo.pause();
+      syncAnimationState();
+      if (page2Song) {
+        page2Song.play().catch(() => {});
+      }
+    }
+
+    function stopPage2Song() {
+      if (page2Song) {
+        page2Song.pause();
+      }
+    }
+
+    function showPage(num) {
+      activePage = num;
+      const p1 = document.getElementById("page1View");
+      const p2 = document.getElementById("page2View");
+      const b1 = document.getElementById("navPage1");
+      const b2 = document.getElementById("navPage2");
+
+      if (num === 2) {
+        document.body.classList.add("page2-active");
+        p1.classList.add("hidden");
+        p2.classList.remove("hidden");
+        b1.classList.remove("active");
+        b2.classList.add("active");
+        playPage2Song();
+      } else {
+        document.body.classList.remove("page2-active");
+        p2.classList.add("hidden");
+        p1.classList.remove("hidden");
+        b2.classList.remove("active");
+        b1.classList.add("active");
+        stopPage2Song();
+        attemptPage1AutoPlay();
+      }
+    }
+
+    const heroTilt = document.getElementById("heroTilt");
+    const panelTilt = document.getElementById("panelTilt");
+
+    window.addEventListener("pointermove", (e) => {
+      if (window.innerWidth <= 860 || activePage !== 1) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      if (heroTilt) {
+        heroTilt.style.transform = `rotateY(${nx * 2.5}deg) rotateX(${-ny * 2}deg)`;
+      }
+      if (panelTilt) {
+        panelTilt.style.transform = `rotateY(${nx * 4}deg) rotateX(${-ny * 3.5}deg)`;
+      }
+    });
+
+    window.addEventListener("pointerleave", () => {
+      if (heroTilt) heroTilt.style.transform = "rotateY(0deg) rotateX(0deg)";
+      if (panelTilt) panelTilt.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+
+    function toggleVideoClip() {
+      if (activePage !== 1) showPage(1);
+      if (bgVideo.paused) {
+        userPausedManually = false;
+        bgVideo.play().then(syncAnimationState).catch(syncAnimationState);
+      } else {
+        userPausedManually = true;
+        bgVideo.pause();
+        syncAnimationState();
+      }
+    }
+
+    bgVideo.addEventListener("loadedmetadata", attemptPage1AutoPlay);
+    bgVideo.addEventListener("play", syncAnimationState);
+    bgVideo.addEventListener("pause", syncAnimationState);
+    bgVideo.addEventListener("ended", syncAnimationState);
+
+    window.addEventListener("pointerdown", () => {
+      if (activePage === 1 && bgVideo.paused && !userPausedManually) {
+        attemptPage1AutoPlay();
+      } else if (activePage === 2 && page2Song && page2Song.paused) {
+        page2Song.play().catch(() => {});
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.activeElement.tagName !== "BUTTON") {
+        e.preventDefault();
+        if (activePage === 2) {
+          if (page2Song.paused) playPage2Song();
+          else stopPage2Song();
+        } else {
+          toggleVideoClip();
+        }
+      }
+    });
+
+    window.addEventListener("load", attemptPage1AutoPlay);
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const items = [
+      { pillar: "Vision", text: "Apni manzil ko saaf rakho, raasta khud banta jata hai." },
+      { pillar: "Focus", text: "Shor ko kam karo aur apne kaam ki gehrai par dhyan do." },
+      { pillar: "Patience", text: "Bari cheezon mein waqt lagta hai, jaldbazi se zyada sabr kaam aata hai." },
+      { pillar: "Growth", text: "Kal se thora behtar hona hi aaj ki sab se badi kamyabi hai." },
+      { pillar: "Standards", text: "Apne kaam ka meyar hamesha apne mood se upar rakho." },
+      { pillar: "Direction", text: "Tez bhagne se behtar hai sahi simt mein chalte rehna." },
+      { pillar: "Courage", text: "Dar se peeche hatne ke bajaye ek chhota qadam aage barhao." },
+      { pillar: "Discipline", text: "Motivation aati jaati rehti hai, magar aadat hi kaam poora karwati hai." },
+      { pillar: "Resilience", text: "Gir kar dobara khare hone ka naam hi asli himmat hai." },
+      { pillar: "Craft", text: "Har roz thori si behtari aakhirkar ek bara farq paida karti hai." },
+      { pillar: "Gratitude", text: "Shukr aur sabr ke saath aage barhne walon ke raaste khulte hain." },
+      { pillar: "Momentum", text: "Aaj ki chhoti koshish kal ki sab se bari taqat banegi." }
+    ];
+
+    let idx = 0;
+    const cycleMs = 4500;
+    let startTs = Date.now();
+    const pillarEl = document.getElementById("pillarLabel");
+    const counterEl = document.getElementById("counterLabel");
+    const quoteEl = document.getElementById("quoteDisplay");
+    const progressEl = document.getElementById("progressBar");
+
+    function nextQuote() {
+      idx = (idx + 1) % items.length;
+      startTs = Date.now();
+      quoteEl.classList.add("swap");
+      setTimeout(() => {
+        pillarEl.textContent = `Pillar: ${items[idx].pillar}`;
+        counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+        quoteEl.textContent = items[idx].text;
+        quoteEl.classList.remove("swap");
+      }, 220);
+    }
+
+    function copyQuote() {
+      navigator.clipboard?.writeText(items[idx].text);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Statement"; }, 1300);
+    }
+
+    function tick() {
+      const elapsed = Date.now() - startTs;
+      progressEl.style.width = `${Math.min(100, (elapsed / cycleMs) * 100)}%`;
+      if (elapsed >= cycleMs) nextQuote();
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const sparks = Array.from({ length: 75 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vy: -(Math.random() * 1.4 + 0.45),
+      vx: (Math.random() - 0.5) * 0.7,
+      radius: Math.random() * 2.4 + 0.8,
+      alpha: Math.random() * 0.65 + 0.2,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function render() {
+      const songRunning = activePage === 1 && !bgVideo.paused && !bgVideo.ended;
+
+      ctx.fillStyle = "rgba(4, 5, 8, 0.28)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const sp of sparks) {
+        sp.phase += songRunning ? 0.08 : 0.035;
+        sp.y += sp.vy * (songRunning ? 1.85 : 1);
+        sp.x += sp.vx + Math.sin(sp.phase) * 0.35;
+
+        if (sp.y < -15) {
+          sp.y = canvas.height + 15;
+          sp.x = Math.random() * canvas.width;
+        }
+        if (sp.x < -15) sp.x = canvas.width + 15;
+        if (sp.x > canvas.width + 15) sp.x = -15;
+
+        const pulseAlpha = sp.alpha * (0.7 + 0.3 * Math.sin(sp.phase));
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.radius * (songRunning ? 1.25 : 1), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 229, 143, ${pulseAlpha})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+</body>
+</html>
